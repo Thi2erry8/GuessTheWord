@@ -3,76 +3,382 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <link
-      rel="icon"
-      href="resources/favicon.ico"
-      type="image/x-icon"
-      sizes="96x96"
-    />
-
     <title>Guess The Word Game | devChallenges.io</title>
-
-    <!--You are welcome to delete these styles or modify them in your own stylesheet -->
     <style>
+      @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap");
       * {
         margin: 0;
         padding: 0;
         box-sizing: border-box;
+        font-family: "Segoe UI", system-ui, sans-serif;
       }
 
       body {
-        height: 100vh;
-        overflow: hidden;
+        min-height: 100vh;
         background-image: url("./resources/bg-guess-the-word.jpg");
+        font-family: "Outfit", sans-serif;
         background-size: cover;
         background-position: center;
         display: flex;
         align-items: center;
         justify-content: center;
+        padding: 16px;
       }
 
-      .author-info {
-        font-size: 14px;
-        text-align: center;
-        margin-top: 16px;
-        color: rgb(55, 65, 81);
-      }
-      x .box {
+      .box {
         background-color: #030616;
         border-radius: 25px;
-        height: 70%;
-        width: 40%;
+        width: min(90vw, 480px);
+        padding: 32px 24px;
         display: flex;
         flex-direction: column;
+        gap: 24px;
+        align-items: center;
+        color: #f2f5f9;
+      }
+
+      h1 {
+        font-size: clamp(1.1rem, 3vw, 1.5rem);
+        color: #c951e7;
+        text-align: center;
+      }
+
+      .scrambled-word {
+        width: 100%;
+        background-color: #4a5568;
+        border-radius: 12px;
+        padding: 14px;
+        text-align: center;
+        font-size: clamp(1.2rem, 4vw, 1.6rem);
+        letter-spacing: 0.6em;
+        font-weight: 600;
+        text-transform: lowercase;
+      }
+
+      .status-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: clamp(0.8rem, 2.2vw, 0.95rem);
+      }
+
+      .dots {
+        display: inline-flex;
+        gap: 6px;
+        margin-left: 6px;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #c951e7;
+      }
+
+      .dot.lost {
+        background-color: #3a3f4b;
+      }
+
+      .letters-row {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .letter-box {
+        width: 42px;
+        height: 48px;
+        border: 2px solid #4a5568;
+        border-radius: 8px;
+        background: transparent;
+        color: #f2f5f9;
+        text-align: center;
+        font-size: 1.1rem;
+        text-transform: lowercase;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .letter-box:focus {
+        border-color: #c951e7;
+      }
+
+      .letter-box.correct {
+        border-color: #22c55e;
+        color: #22c55e;
+      }
+
+      .letter-box.wrong {
+        border-color: #ef4444;
+        color: #ef4444;
+      }
+
+      .button_box {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        width: 100%;
       }
 
       button {
+        flex: 1;
+        font-family: "Outfit", sans-serif;
+        font-weight: 600;
         filter: drop-shadow(0px 4px 0px #7b248a);
+        background-color: #c951e7;
+        padding: 12px 20px;
+        border-radius: 12px;
+        border: none;
+        color: inherit;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: transform 0.1s;
+      }
+
+      button:active {
+        transform: translateY(2px);
+        filter: drop-shadow(0px 2px 0px #7b248a);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .message {
+        text-align: center;
+        font-weight: 600;
+        min-height: 1.2em;
+        color: #c951e7;
+      }
+
+      @media (max-width: 480px) {
+        .box {
+          padding: 24px 16px;
+          gap: 18px;
+        }
+        .letter-box {
+          width: 34px;
+          height: 40px;
+          font-size: 0.95rem;
+        }
+        .scrambled-word {
+          letter-spacing: 0.4em;
+        }
       }
     </style>
   </head>
   <body>
-    <!-- 
-
-  Word Scramblle
-
-  Tries (4/5):
-
-  Mistakes:  a, e, w, t 
-  
-  Random
-  
-  Reset
-  -->
-
     <div class="box">
-      <h1>Word Scramblle</h1>
-      <div class="">
-        <span>ries (4/5):</span> <span>Mistakes: a, e, w, t </span>
+      <h1>Word Scramble</h1>
+
+      <div class="scrambled-word" id="scrambledWord">------</div>
+
+      <div class="status-row">
+        <span>Tries (<span id="triesCount">5</span>/5):</span>
+        <span class="dots" id="dots"></span>
+        <span>Mistakes: <span id="mistakesList">-</span></span>
       </div>
-      <button class="">Random</button>
-      <button class="">Reset</button>
+
+      <div class="letters-row" id="lettersRow"></div>
+
+      <div class="message" id="message"></div>
+
+      <div class="button_box">
+        <button id="randomButton">Random</button>
+        <button id="resetButton">Reset</button>
+      </div>
     </div>
+
+    <script>
+      const words = [
+        "example",
+        "javascript",
+        "coding",
+        "challenge",
+        "flower",
+        "keyboard",
+      ];
+      const MAX_TRIES = 5;
+
+      let currentWord = "";
+      let scrambled = "";
+      let mistakes = [];
+      let triesLeft = MAX_TRIES;
+      let gameOver = false;
+      let currentIndex = 0;
+
+      const scrambledEl = document.getElementById("scrambledWord");
+      const triesCountEl = document.getElementById("triesCount");
+      const dotsEl = document.getElementById("dots");
+      const mistakesListEl = document.getElementById("mistakesList");
+      const lettersRow = document.getElementById("lettersRow");
+      const messageEl = document.getElementById("message");
+
+      function scrambleWord(word) {
+        const letters = word.split("");
+        for (let i = letters.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [letters[i], letters[j]] = [letters[j], letters[i]];
+        }
+        const result = letters.join("");
+        // évite que le mot brouillé soit identique au mot original
+        return result === word ? scrambleWord(word) : result;
+      }
+
+      function generateRandomWord() {
+        resetState();
+        currentWord = words[Math.floor(Math.random() * words.length)];
+        scrambled = scrambleWord(currentWord);
+        scrambledEl.textContent = scrambled;
+        createInputFields(currentWord.length);
+        updateUI();
+        focusFirstInput();
+      }
+
+      function resetState() {
+        mistakes = [];
+        triesLeft = MAX_TRIES;
+        gameOver = false;
+        currentIndex = 0;
+        messageEl.textContent = "";
+        lettersRow.innerHTML = "";
+        scrambledEl.textContent = "------";
+        updateUI();
+      }
+
+      function createInputFields(length) {
+        lettersRow.innerHTML = "";
+        for (let i = 0; i < length; i++) {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.maxLength = 1;
+          input.className = "letter-box";
+          input.dataset.index = i;
+          input.addEventListener("input", handleInput);
+          input.addEventListener("keydown", handleKeyDown);
+          lettersRow.appendChild(input);
+        }
+      }
+
+      function handleInput(event) {
+        if (gameOver) return;
+        const input = event.target;
+        const value = input.value.toLowerCase();
+
+        if (!/^[a-z]$/.test(value)) {
+          input.value = "";
+          return;
+        }
+
+        const index = Number(input.dataset.index);
+        const expected = currentWord[index];
+
+        if (value === expected) {
+          input.classList.add("correct");
+          input.disabled = true;
+        } else {
+          input.classList.add("wrong");
+          input.value = "";
+          setTimeout(() => input.classList.remove("wrong"), 500);
+          registerMistake(value);
+        }
+
+        checkWin();
+        focusNextInput(index);
+      }
+
+      function handleKeyDown(event) {
+        const input = event.target;
+        const index = Number(input.dataset.index);
+
+        if (event.key === "Backspace" && input.value === "") {
+          focusInput(index - 1);
+        } else if (event.key === "ArrowLeft") {
+          focusInput(index - 1);
+        } else if (event.key === "ArrowRight") {
+          focusInput(index + 1);
+        }
+      }
+
+      function registerMistake(letter) {
+        if (!mistakes.includes(letter)) {
+          mistakes.push(letter);
+        }
+        triesLeft--;
+        updateUI();
+
+        if (triesLeft <= 0) {
+          endGame(false);
+        }
+      }
+
+      function checkWin() {
+        const inputs = [...lettersRow.querySelectorAll("input")];
+        const allCorrect = inputs.every(
+          (input, i) => input.value === currentWord[i],
+        );
+        if (allCorrect) {
+          endGame(true);
+        }
+      }
+
+      function endGame(won) {
+        gameOver = true;
+        const inputs = lettersRow.querySelectorAll("input");
+        inputs.forEach((input) => (input.disabled = true));
+        messageEl.textContent = won
+          ? "🎉 Bravo ! Vous avez trouvé le mot !"
+          : `💥 Perdu ! Le mot était « ${currentWord} ».`;
+      }
+
+      function updateUI() {
+        triesCountEl.textContent = triesLeft;
+        mistakesListEl.textContent = mistakes.length
+          ? mistakes.join(", ")
+          : "-";
+
+        dotsEl.innerHTML = "";
+        for (let i = 0; i < MAX_TRIES; i++) {
+          const dot = document.createElement("span");
+          dot.className = "dot" + (i >= triesLeft ? " lost" : "");
+          dotsEl.appendChild(dot);
+        }
+      }
+
+      function focusInput(index) {
+        const inputs = lettersRow.querySelectorAll("input");
+        if (index >= 0 && index < inputs.length) inputs[index].focus();
+      }
+      function focusFirstInput() {
+        focusInput(0);
+      }
+      function focusNextInput(index) {
+        const inputs = lettersRow.querySelectorAll("input");
+        for (let i = index + 1; i < inputs.length; i++) {
+          if (!inputs[i].disabled) {
+            inputs[i].focus();
+            return;
+          }
+        }
+      }
+
+      function resetGame() {
+        generateRandomWord();
+      }
+
+      document
+        .getElementById("randomButton")
+        .addEventListener("click", generateRandomWord);
+      document
+        .getElementById("resetButton")
+        .addEventListener("click", resetGame);
+
+      generateRandomWord();
+    </script>
   </body>
 </html>
